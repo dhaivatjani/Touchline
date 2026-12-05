@@ -142,9 +142,8 @@ def sampled_clip(match):
 
 def video_clip(match, start, dur):
     """Every decoded frame of the original video from start for dur seconds (second pass re-decodes)."""
-    with open(ROOT / "dataset" / "splits.csv", newline="") as f:
-        file = next(r["file"] for r in csv.DictReader(f) if r["match_id"] == match)
-    video = ROOT / "Screen Recordings" / "Final Recordings" / file
+    from clock import video_path
+    video = video_path(match)
     def frames():
         cap = cv2.VideoCapture(str(video))
         cap.set(cv2.CAP_PROP_POS_MSEC, start * 1000)

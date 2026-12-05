@@ -24,10 +24,20 @@ LABELLED = [("M04", 41, "0032"), ("M04", 100, "2055"), ("M11", 141, "2521"), ("M
             ("M09", 250, "4500"), ("M20", 200, "5352")]
 
 
+EXTRA_VIDEOS = HERE / "out" / "extra_videos.csv"   # match_id,path for videos run_demo.py registered
+
+
 def video_path(match):
     with open(ROOT / "dataset" / "splits.csv", newline="") as f:
-        file = next(r["file"] for r in csv.DictReader(f) if r["match_id"] == match)
-    return ROOT / "Screen Recordings" / "Final Recordings" / file
+        file = next((r["file"] for r in csv.DictReader(f) if r["match_id"] == match), None)
+    if file:
+        return ROOT / "Screen Recordings" / "Final Recordings" / file
+    if EXTRA_VIDEOS.exists():
+        with open(EXTRA_VIDEOS, newline="") as f:
+            path = next((r["path"] for r in csv.DictReader(f) if r["match_id"] == match), None)
+        if path:
+            return Path(path)
+    raise KeyError(f"unknown match {match}: not in dataset/splits.csv or {EXTRA_VIDEOS}")
 
 
 def frame_at(match, t):

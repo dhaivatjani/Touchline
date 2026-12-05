@@ -230,6 +230,7 @@ That is **3 / 6 correct while defending** (2 / 6 over all frames). Teams keep th
 
 ```
 .
+├── run_demo.py                              whole pipeline: recording -> demo video
 ├── train_yolo26s.ipynb                      training notebook (Kaggle)
 ├── benchmark/        camera-angle benchmark + result tables
 ├── dataset/          match split, formations ground truth, frame sampler, sampling plan
@@ -249,6 +250,24 @@ Tested with Python 3.10, Ultralytics 8.4, PyTorch 2.11 (CUDA) and FFmpeg on PATH
 pip install -r requirements.txt
 ```
 
+### Run it on your own match recording
+
+`run_demo.py` is the single file that runs the whole pipeline, from a screen recording to the final demo video:
+
+1. Record a full FC Mobile match on in-game Camera 4 (2400×1080 like the rest of the dataset; other sizes run with a warning, but the live-play and homography steps may fail).
+2. Point `WEIGHTS` at the top of `roles/run_roles.py` at your trained detector.
+3. Run:
+
+```bash
+python run_demo.py "path/to/recording.mp4"                    # finds kickoff + first live stretch
+python run_demo.py "path/to/recording.mp4" --start 120 --dur 20   # pick the stretch yourself
+python run_demo.py "path/to/recording.mp4" --kickoff 41.0     # if the clock never shows 00:00
+```
+
+It registers the video under a match id, reads the team colours from the kickoff frames, finds the first 20 s of live play after kickoff, then runs `roles/run_roles.py` → `roles/pitch.py` → `roles/shape.py` → `roles/demo.py`. The result is `roles/out/<id>_live<start>_demo.mp4`. Pass `--force` to rebuild a demo that already exists.
+
+### Individual steps
+
 Each script's usage is in its docstring. The main entry points:
 
 ```bash
@@ -263,9 +282,9 @@ python roles/shape.py M12 260                 # team shape and formation
 python roles/demo.py M12 260 55               # final demo video
 ```
 
-The recordings are expected in `Screen Recordings/`, and `roles/run_roles.py` loads the trained detector from Kitman's run folder. Edit the `SAMPLED` and `WEIGHTS` paths at the top of that file to point at your own copies.
+The individual steps expect the dataset recordings in `Screen Recordings/` (`run_demo.py` takes any path), and `roles/run_roles.py` loads the trained detector from Kitman's run folder. Edit the `SAMPLED` and `WEIGHTS` paths at the top of that file to point at your own copies.
 
-Self-checks: `python homography/test_fit_lines.py`, `python homography/test_autolabel.py`, `python homography/test_eval_gt.py` and `python roles/test_roles.py`.
+Self-checks: `python homography/test_fit_lines.py`, `python homography/test_autolabel.py`, `python homography/test_eval_gt.py`, `python roles/test_roles.py` and `python test_run_demo.py`.
 
 ## Limitations and next steps
 

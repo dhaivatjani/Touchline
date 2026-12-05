@@ -77,9 +77,8 @@ def load_track(match, start, dur):
             path.unlink()
     if not path.exists():
         import track as T
-        with open(ROOT / "dataset" / "splits.csv", newline="") as f:
-            file = next(r["file"] for r in csv.DictReader(f) if r["match_id"] == match)
-        rows = T.run(ROOT / "Screen Recordings" / "Final Recordings" / file, start, dur)
+        from clock import video_path
+        rows = T.run(video_path(match), start, dur)
         path.parent.mkdir(exist_ok=True)
         with open(path, "w", newline="") as f:
             w = csv.DictWriter(f, rows[0].keys())
